@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listening Practice - Plastic Pollution Lecture</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --border: #dbe3ee;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eff6ff 0%, var(--bg) 220px);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      width: min(960px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .hero,
+    .question-card,
+    .results-card,
+    .warning-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 8px 0;
+      color: var(--muted);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .chip {
+      background: var(--primary-soft);
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .warning-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-left: 5px solid var(--warning);
+      background: var(--warning-soft);
+      color: #7c2d12;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .question-card {
+      padding: 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      scroll-margin-top: 20px;
+    }
+
+    .question-card.incomplete {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+    }
+
+    .question-card.correct {
+      border-color: #86efac;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+
+    .question-card.incorrect {
+      border-color: #fca5a5;
+      background: linear-gradient(180deg, #ffffff 0%, #fff7f7 100%);
+    }
+
+    .question-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .question-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .question-type {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .question-text {
+      margin: 6px 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .audio-wrap {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0 14px;
+    }
+
+    .audio-wrap.locked {
+      background: #f9fafb;
+      border-style: dashed;
+    }
+
+    .audio-lock-note {
+      font-size: 0.95rem;
+      color: var(--warning);
+      font-weight: 700;
+      background: var(--warning-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .audio-wrap label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    audio {
+      width: 100%;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .option-label:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .option-label.correct-answer {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .option-label.user-wrong {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    .letter {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 22px;
+      display: inline-block;
+      text-transform: lowercase;
+    }
+
+    .feedback,
+    .transcript-box,
+    .time-note {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .feedback {
+      background: #f8fafc;
+    }
+
+    .feedback.correct {
+      background: var(--success-soft);
+      color: #14532d;
+      border-color: #86efac;
+    }
+
+    .feedback.incorrect {
+      background: var(--danger-soft);
+      color: #7f1d1d;
+      border-color: #fca5a5;
+    }
+
+    .transcript-box {
+      background: #f8fafc;
+    }
+
+    .transcript-box strong,
+    .feedback strong,
+    .time-note strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .time-note {
+      background: #f9fafb;
+      color: var(--muted);
+    }
+
+    .after-submit-controls {
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .btn,
+    .submit-btn,
+    .reset-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover,
+    .submit-btn:hover,
+    .reset-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .submit-bar {
+      position: sticky;
+      bottom: 12px;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .progress-text {
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .submit-btn {
+      background: var(--primary);
+      color: #fff;
+      min-width: 180px;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .results-card {
+      display: none;
+      margin-top: 24px;
+      padding: 24px;
+    }
+
+    .results-card h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.5rem;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .score-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .score-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .summary-text {
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .reset-btn {
+      background: #111827;
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100%, calc(100% - 16px));
+        padding-top: 16px;
+      }
+
+      .hero,
+      .question-card,
+      .results-card {
+        padding: 16px;
+      }
+
+      .submit-bar {
+        bottom: 8px;
+        padding: 12px;
+      }
+
+      .submit-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Listening Practice: Plastic Pollution Lecture</h1>
+      <p>Read and answer all 10 questions first, and then click <strong>Submit</strong>.</p>
+      <p>Audio and transcripts are both locked before submission. After submitting, you can replay each clip and show or hide its matching transcript.</p>
+      <div class="meta-row">
+        <span class="chip">10 Questions</span>
+        <span class="chip">Multiple Choice</span>
+        <span class="chip">Audio files: Q1.mp3 - Q10.mp3</span>
+      </div>
+    </section>
+
+    <div id="warningBox" class="warning-box" role="alert" aria-live="assertive"></div>
+
+    <form id="quizForm" novalidate>
+      <div id="questionList" class="question-list"></div>
+
+      <div class="submit-bar">
+        <div class="progress-text" id="progressText">Completed: 0 / 10</div>
+        <button id="submitBtn" class="submit-btn" type="submit" disabled>Submit Answers</button>
+      </div>
+    </form>
+
+    <section id="resultsCard" class="results-card" aria-live="polite">
+      <h2>Your Results</h2>
+      <p class="summary-text">Review your score and check each question for feedback, correct answers, and transcripts.</p>
+      <div class="score-grid">
+        <div class="score-box">
+          <div class="score-label">Score</div>
+          <div class="score-value" id="scoreValue">0 / 10</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">Percentage</div>
+          <div class="score-value" id="percentageValue">0%</div>
+        </div>
+      </div>
+      <button id="resetBtn" class="reset-btn" type="button">Reset Quiz</button>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 1,
+        type: 'multiple_choice',
+        prompt: 'What is the main focus of the lecture?',
+        audio: 'Q1.mp3',
+        timeRange: { start: '00:00:54', end: '00:01:10' },
+        transcript: 'So how can we solve the problem of plastic usage? In this lecture, I will focus on three key strategies: reducing plastic consumption, promoting alternatives, and improving waste management.',
+        options: {
+          a: 'To explain the specific dangers plastic poses to marine animals',
+          b: 'To propose and explain approaches to addressing plastic pollution',
+          c: 'To advocate for the widespread adoption of chemical recycling technologies',
+          d: 'To argue for the importance of government bans on single-use plastics'
+        },
+        answer: 'b',
+        explanation: 'The speaker explicitly says the lecture will focus on three key strategies for solving plastic usage problems.'
+      },
+      {
+        id: 2,
+        type: 'multiple_choice',
+        prompt: 'Why does the lecturer mention the specific danger plastic poses to sea turtles?',
+        audio: 'Q2.mp3',
+        timeRange: { start: '00:00:29', end: '00:00:54' },
+        transcript: 'Threatening wildlife and contributing to environmental degradation, which weakens biodiversity and reduces sustainability. For example, discarded plastic bags can be mistaken for jellyfish by marine species such as sea turtles. After eating them, the bags can block their digestive systems, leading to death.',
+        options: {
+          a: 'To provide an example of how plastic pollution threatens wildlife',
+          b: 'To argue that plastic bags are the most dangerous type of waste',
+          c: 'To introduce the solution of banning plastic bags',
+          d: 'To compare the digestive systems of different marine animals'
+        },
+        answer: 'a',
+        explanation: 'The sea turtle example is used to illustrate the harm plastic pollution causes to wildlife.'
+      },
+      {
+        id: 3,
+        type: 'multiple_choice',
+        prompt: 'Which of the following is NOT given as an example of single-use plastic in the lecture?',
+        audio: 'Q3.mp3',
+        timeRange: { start: '00:01:21', end: '00:01:35' },
+        transcript: 'One area where we can make a big impact is with single-use plastics. These are the plastics that we use once and then throw away. Items like plastic bags, straws, and water bottles.',
+        options: {
+          a: 'Plastic bags',
+          b: 'Plastic straws',
+          c: 'Plastic cutlery',
+          d: 'Plastic water bottles'
+        },
+        answer: 'c',
+        explanation: 'The lecturer lists plastic bags, straws, and water bottles, but does not mention plastic cutlery.'
+      },
+      {
+        id: 4,
+        type: 'multiple_choice',
+        prompt: 'Which solution does the lecturer introduce after discussing the strategy of reducing plastic use?',
+        audio: 'Q4.mp3',
+        timeRange: { start: '00:02:17', end: '00:02:33' },
+        transcript: 'Now, while reducing plastic consumption is important, it\'s not always possible to eliminate plastic use entirely. This brings us to our second strategy, promoting alternatives to traditional plastics.',
+        options: {
+          a: 'Improving recycling technology and infrastructure',
+          b: 'Holding producers responsible for product lifecycles',
+          c: 'Developing and using alternative materials',
+          d: 'Cleaning up existing plastic from the oceans'
+        },
+        answer: 'c',
+        explanation: 'After reducing plastic use, the lecturer moves to the second strategy: promoting alternatives to traditional plastics.'
+      },
+      {
+        id: 5,
+        type: 'multiple_choice',
+        prompt: 'Which of the following is mentioned as a key feature of biodegradable plastics?',
+        audio: 'Q5.mp3',
+        timeRange: { start: '00:02:33', end: '00:03:17' },
+        transcript: 'In recent years, scientists and engineers have been working on biodegradable plastics. This alternative is designed to break down more quickly in the environment compared to regular plastic, which can take hundreds of years to decompose. For example, some biodegradable plastics are made from natural materials, like cornstarch or sugar cane, rather than fossil fuels. These materials break down into non-toxic substances when exposed to sunlight, air, and water. However, it\'s important to note that not all biodegradable plastics decompose naturally in every environment.',
+        options: {
+          a: 'They are cheaper to produce than regular plastic.',
+          b: 'They can decompose faster than conventional plastic.',
+          c: 'They are stronger and more durable than traditional materials.',
+          d: 'They can fully decompose in any natural environment.'
+        },
+        answer: 'b',
+        explanation: 'The lecturer says biodegradable plastics are designed to break down more quickly than regular plastic.'
+      },
+      {
+        id: 6,
+        type: 'multiple_choice',
+        prompt: 'Why does the lecturer mention “packaging made from seaweed or mushrooms”?',
+        audio: 'Q6.mp3',
+        timeRange: { start: '00:03:32', end: '00:03:55' },
+        transcript: 'Another alternative to traditional plastic is plant-based packaging. For instance, companies are now creating packaging made from seaweed, mushrooms, and even agricultural waste. These materials are renewable, meaning they can be grown again and again without using up resources. And because they are organic, they decompose much faster than plastic.',
+        options: {
+          a: 'To provide a concrete example of a renewable alternative material',
+          b: 'To argue that plastic packaging should be replaced with these materials',
+          c: 'To highlight a problem with current recycling systems for mixed materials',
+          d: 'To illustrate the principle of Extended Producer Responsibility (EPR)'
+        },
+        answer: 'a',
+        explanation: 'Seaweed and mushroom packaging are given as examples of renewable, plant-based alternatives to plastic.'
+      },
+      {
+        id: 7,
+        type: 'multiple_choice',
+        prompt: 'What significant challenge with current recycling systems is highlighted in the lecture?',
+        audio: 'Q7.mp3',
+        timeRange: { start: '00:04:47', end: '00:05:06' },
+        transcript: 'For instance, not all plastic can be recycled. In fact, many plastic items, like certain food packaging, are made from mixed materials that are difficult to separate. This means that much of the plastic we think we\'re recycling still ends up in landfills anyway.',
+        options: {
+          a: 'The process uses too much water and energy.',
+          b: 'There is a global shortage of facilities to collect recyclable waste.',
+          c: 'Mixed materials in plastics make them hard to recycle.',
+          d: 'Recycled plastic is illegal to use in food packaging.'
+        },
+        answer: 'c',
+        explanation: 'The lecturer specifically points out that mixed materials are difficult to separate, which limits recycling.'
+      },
+      {
+        id: 8,
+        type: 'multiple_choice',
+        prompt: 'According to the lecture, what is one benefit of chemical recycling over traditional recycling?',
+        audio: 'Q8.mp3',
+        timeRange: { start: '00:05:06', end: '00:05:35' },
+        transcript: 'To solve this, we need to improve both the technology and infrastructure for recycling. Advanced recycling technologies, such as chemical recycling, are being developed to break down plastics into their original components so they can be reused to make new products. Unlike traditional recycling, which typically melts plastic down and can weaken its quality, chemical recycling allows for plastics to be recycled multiple times without losing strength or durability.',
+        options: {
+          a: 'Chemical recycling makes plastic stronger over time so that it can be used again and again.',
+          b: 'Chemical recycling breaks plastics into their original components for reuse in new products.',
+          c: 'Chemical recycling is faster than traditional recycling, which takes several weeks to complete.',
+          d: 'Chemical recycling reduces the cost of producing new plastics since it is a cleaner process.'
+        },
+        answer: 'b',
+        explanation: 'The speaker says chemical recycling breaks plastics into their original components so they can be reused in new products.'
+      },
+      {
+        id: 9,
+        type: 'multiple_choice',
+        prompt: 'According to the lecture, what is the core idea behind Extended Producer Responsibility (EPR)?',
+        audio: 'Q9.mp3',
+        timeRange: { start: '00:06:18', end: '00:06:48' },
+        transcript: 'At the same time, we need to focus on extended producer responsibility, or EPR. This concept means that companies that manufacture plastic products should be responsible for the entire life cycle of their products, from production to disposal. In practice, this could mean that companies are required to use more recyclable materials in their packaging or invest in recycling programs.',
+        options: {
+          a: 'Extending the lifespan of products through better design',
+          b: 'Making consumers fully responsible for sorting their waste',
+          c: 'Providing government subsidies to recycling companies',
+          d: 'Making companies responsible for their product waste'
+        },
+        answer: 'd',
+        explanation: 'EPR means producers are responsible for the full life cycle of their products, including disposal.'
+      },
+      {
+        id: 10,
+        type: 'multiple_choice',
+        prompt: 'What main point does the speaker explicitly state in the conclusion about solving the plastic problem?',
+        audio: 'Q10.mp3',
+        timeRange: { start: '00:07:01', end: '00:07:27' },
+        transcript: 'Now, to summarize, the plastic usage problem can be solved through a combination of reducing consumption, promoting alternatives, and improving waste management. Each of these strategies plays an important role in addressing the issue. However, we need action not only from governments and businesses, but also from individuals.',
+        options: {
+          a: 'It requires combined action from governments, businesses and individuals.',
+          b: 'It is ultimately the responsibility of scientists to develop new materials.',
+          c: 'The most important step is improving international recycling treaties.',
+          d: 'Future generations will likely find better solutions than we have.'
+        },
+        answer: 'a',
+        explanation: 'The conclusion explicitly says action is needed from governments, businesses, and individuals.'
+      }
+    ];
+
+    const questionList = document.getElementById('questionList');
+    const submitBtn = document.getElementById('submitBtn');
+    const progressText = document.getElementById('progressText');
+    const quizForm = document.getElementById('quizForm');
+    const resultsCard = document.getElementById('resultsCard');
+    const scoreValue = document.getElementById('scoreValue');
+    const percentageValue = document.getElementById('percentageValue');
+    const warningBox = document.getElementById('warningBox');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let submitted = false;
+    let currentAudio = null;
+
+    function renderQuestions() {
+      questionList.innerHTML = questions.map((q) => {
+        const optionsHtml = Object.entries(q.options).map(([key, value]) => `
+          <label class="option-label" data-option-label="${q.id}-${key}">
+            <input type="radio" name="q${q.id}" value="${key}" aria-label="Question ${q.id} option ${key}" />
+            <div class="option-text"><span class="letter">${key}.</span> ${value}</div>
+          </label>
+        `).join('');
+
+        return `
+          <article class="question-card" id="card-${q.id}" data-question-id="${q.id}">
+            <div class="question-top">
+              <div>
+                <div class="question-type">Multiple Choice</div>
+                <div class="question-text">${q.id}. ${q.prompt}</div>
+              </div>
+              <div class="question-number">Q${q.id}</div>
+            </div>
+
+            <div class="audio-wrap locked" id="audio-wrap-${q.id}">
+              <label for="audio-${q.id}">Audio clip</label>
+              <div class="audio-lock-note" id="audio-lock-${q.id}">Audio is locked until you submit all answers.</div>
+              <audio id="audio-${q.id}" controls preload="none" data-audio-id="${q.id}" style="display: none;">
+                <source src="${q.audio}" type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
+            </div>
+
+            <fieldset class="options" aria-describedby="feedback-${q.id}">
+              <legend class="sr-only">Question ${q.id}</legend>
+              ${optionsHtml}
+            </fieldset>
+
+            <div id="feedback-${q.id}" class="feedback"></div>
+
+            <div class="after-submit-controls" id="controls-${q.id}">
+              <button type="button" class="btn" data-transcript-toggle="${q.id}">Show Transcript</button>
+            </div>
+
+            <div class="transcript-box" id="transcript-${q.id}">
+              <strong>Transcript</strong>
+              <div>${q.transcript}</div>
+            </div>
+
+            <div class="time-note" id="time-${q.id}">
+              <strong>Clip Reference</strong>
+              <div>Stored range: ${q.timeRange.start} - ${q.timeRange.end}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getAnsweredCount() {
+      return questions.filter(q => quizForm.querySelector(`input[name="q${q.id}"]:checked`)).length;
+    }
+
+    function updateProgress() {
+      const answered = getAnsweredCount();
+      progressText.textContent = `Completed: ${answered} / ${questions.length}`;
+      submitBtn.disabled = answered !== questions.length || submitted;
+    }
+
+    function clearIncompleteHighlights() {
+      document.querySelectorAll('.question-card').forEach(card => card.classList.remove('incomplete'));
+    }
+
+    function showWarning(message) {
+      warningBox.textContent = message;
+      warningBox.style.display = 'block';
+    }
+
+    function hideWarning() {
+      warningBox.style.display = 'none';
+      warningBox.textContent = '';
+    }
+
+    function stopOtherAudios(exceptAudio) {
+      document.querySelectorAll('audio').forEach(audio => {
+        if (audio !== exceptAudio) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+      });
+      currentAudio = exceptAudio;
+    }
+
+    function bindEvents() {
+      questionList.addEventListener('change', (event) => {
+        if (event.target.matches('input[type="radio"]')) {
+          const card = event.target.closest('.question-card');
+          if (card) card.classList.remove('incomplete');
+          hideWarning();
+          updateProgress();
+        }
+      });
+
+      document.querySelectorAll('audio').forEach(audio => {
+        audio.addEventListener('play', () => stopOtherAudios(audio));
+        audio.addEventListener('ended', () => {
+          audio.currentTime = 0;
+          if (currentAudio === audio) currentAudio = null;
+        });
+        audio.addEventListener('pause', () => {
+          if (currentAudio === audio && audio.currentTime > 0 && audio.currentTime < audio.duration) {
+            // keep currentAudio as-is for resume
+          }
+        });
+      });
+
+      questionList.addEventListener('click', (event) => {
+        const toggleBtn = event.target.closest('[data-transcript-toggle]');
+        if (!toggleBtn || !submitted) return;
+
+        const id = toggleBtn.getAttribute('data-transcript-toggle');
+        const transcriptBox = document.getElementById(`transcript-${id}`);
+        if (!transcriptBox) return;
+
+        const isOpen = transcriptBox.style.display === 'block';
+        transcriptBox.style.display = isOpen ? 'none' : 'block';
+        toggleBtn.textContent = isOpen ? 'Show Transcript' : 'Hide Transcript';
+      });
+
+      quizForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (submitted) return;
+
+        hideWarning();
+        clearIncompleteHighlights();
+
+        const firstIncomplete = questions.find(q => !quizForm.querySelector(`input[name="q${q.id}"]:checked`));
+        if (firstIncomplete) {
+          const card = document.getElementById(`card-${firstIncomplete.id}`);
+          if (card) {
+            card.classList.add('incomplete');
+            showWarning(`Please complete Question ${firstIncomplete.id} before submitting.`);
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const firstRadio = card.querySelector('input[type="radio"]');
+            if (firstRadio) firstRadio.focus();
+          }
+          return;
+        }
+
+        submitted = true;
+        gradeQuiz();
+        updateProgress();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        document.querySelectorAll('audio').forEach(audio => {
+          audio.pause();
+          audio.currentTime = 0;
+        });
+
+        quizForm.reset();
+        submitted = false;
+        hideWarning();
+        resultsCard.style.display = 'none';
+
+        questions.forEach(q => {
+          const card = document.getElementById(`card-${q.id}`);
+          const feedback = document.getElementById(`feedback-${q.id}`);
+          const controls = document.getElementById(`controls-${q.id}`);
+          const transcript = document.getElementById(`transcript-${q.id}`);
+          const timeNote = document.getElementById(`time-${q.id}`);
+          const audio = document.getElementById(`audio-${q.id}`);
+          const audioWrap = document.getElementById(`audio-wrap-${q.id}`);
+          const audioLock = document.getElementById(`audio-lock-${q.id}`);
+
+          card.classList.remove('correct', 'incorrect', 'incomplete');
+          feedback.className = 'feedback';
+          feedback.style.display = 'none';
+          feedback.innerHTML = '';
+          controls.style.display = 'none';
+          transcript.style.display = 'none';
+          timeNote.style.display = 'none';
+          audio.style.display = 'none';
+          audioWrap.classList.add('locked');
+          audioLock.style.display = 'block';
+
+          card.querySelectorAll('.option-label').forEach(label => {
+            label.classList.remove('correct-answer', 'user-wrong');
+          });
+        });
+
+        questionList.querySelectorAll('input').forEach(input => {
+          input.disabled = false;
+        });
+
+        document.querySelectorAll('[data-transcript-toggle]').forEach(btn => {
+          btn.textContent = 'Show Transcript';
+        });
+
+        updateProgress();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+
+      questions.forEach(q => {
+        const selected = quizForm.querySelector(`input[name="q${q.id}"]:checked`);
+        const userAnswer = selected ? selected.value : '';
+        const isCorrect = userAnswer === q.answer;
+        const card = document.getElementById(`card-${q.id}`);
+        const feedback = document.getElementById(`feedback-${q.id}`);
+        const controls = document.getElementById(`controls-${q.id}`);
+        const timeNote = document.getElementById(`time-${q.id}`);
+        const audio = document.getElementById(`audio-${q.id}`);
+        const audioWrap = document.getElementById(`audio-wrap-${q.id}`);
+        const audioLock = document.getElementById(`audio-lock-${q.id}`);
+
+        if (isCorrect) score += 1;
+
+        card.classList.add(isCorrect ? 'correct' : 'incorrect');
+        feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+        feedback.style.display = 'block';
+        feedback.innerHTML = `
+          <strong>${isCorrect ? 'Correct' : 'Incorrect'}</strong>
+          <div>Your answer: <strong>${userAnswer ? userAnswer.toUpperCase() : 'No answer'}</strong></div>
+          <div>Correct answer: <strong>${q.answer.toUpperCase()}</strong></div>
+          <div>${q.explanation}</div>
+        `;
+
+        controls.style.display = 'flex';
+        timeNote.style.display = 'block';
+        audio.style.display = 'block';
+        audioWrap.classList.remove('locked');
+        audioLock.style.display = 'none';
+
+        card.querySelectorAll('.option-label').forEach(label => {
+          const input = label.querySelector('input');
+          if (!input) return;
+          if (input.value === q.answer) label.classList.add('correct-answer');
+          if (input.value === userAnswer && userAnswer !== q.answer) label.classList.add('user-wrong');
+        });
+      });
+
+      questionList.querySelectorAll('input').forEach(input => {
+        input.disabled = true;
+      });
+
+      const percentage = Math.round((score / questions.length) * 100);
+      scoreValue.textContent = `${score} / ${questions.length}`;
+      percentageValue.textContent = `${percentage}%`;
+      resultsCard.style.display = 'block';
+      resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    renderQuestions();
+    bindEvents();
+    updateProgress();
+  </script>
+</body>
+</html>
